@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fine Pet Shop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: o;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color:#43cea2;
+            --secondary-color:#185a9d;
+            --accent:#667eea;
+            --text-dark:#1f2937;
+            --muted:#718096;
+            --bg:#f7fafc;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.099);
+            --transition:all .3s cubic-bezier(.4,0,.2,1);
+        }
+
+        body {
+            font-family: Inter, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135des, #e8f9fd, #e0ffe4);
+            overflow-x: hidden;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.962);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 2px 20px black;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .nav-container{
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            gap: 1rem;
+        }
+
+        .logo{
+            font-weight: 800;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links{
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-link{
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-link::after{
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width .25;
+        }
+
+        .nav-link:hover::after, .nav-link.active::after{
+            width: 100%;
+        }
+
+        .mobile-menu{
+            display: none;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        /*pages*/
+        .page{
+            display: none;
+            min-height: 100vh;
+            padding-top: 84px;
+        }
+
+        .page.active{
+            display: block;
+        }
+
+        @keyframes fadeIn{
+            from{opacity: 0; transform:translateY(12px)} to{opacity: 1; transform: none;}
+        }
+
+        .hero{
+            background: linear-gradient(135deg, rgba(69, 77, 108, 0.556), rgba(101, 101, 167, 0.567)), url('https://cdn.pixabay.com/photo/2018/10/01/09/21/pets-3715733_960_720.jpg') no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: antiquewhite;
+            text-align: center;
+            padding: 0 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            animation: graidentMove 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes gradientMove {
+            0%{
+                background-position: 0% 0%;
+            } 
+            100%{
+                background-position: 100% 100%;
+            }
+        }
+
+        .hero h1{
+            font-size: 2.6rem;
+            margin-bottom: .5rem;
+            animation: fadeIn .6s ease both;
+        }
+        .hero p{
+            font-size: 1.05rem;
+            margin-bottom: 1.25rem;
+            opacity: .95;
+        }
+
+        .cta-buttons{
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn{
+            padding: 10px 22px;
+            border-radius: 999px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary{
+            background: whitesmoke;
+            color: var(--primary-color);
+        }
+
+        .btn-secondary{
+            background: transparent;
+            color: whitesmoke;
+            border: 2px solid rgba(255, 255, 255, 0.173);
+        }
+
+        .features{
+            padding: 60px 2rem;
+            background: var(--bg);
+            animation: fadeIn .2s ease both;
+        }
+
+        .container{
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title{
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--text-dark);
+        }
+
+        .features-grid{
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card{
+        background: linear-gradient(to bottom right, #ffffff, #e6fff2);
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.101);
+        width: 100%;
+        padding: 15px;
+        text-align: center;
+        transition: transform 0.3s ease, boxshadow 0.3s ease;
+        }
+
+        .feature-card{
+            position: relative;
+            overflow: hidden;
+            transition: transform .45s cubic-bezier(.2, .9, .3, 1), boxshadow .45s ease;
+        }
+
+        .feature-card::before{
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(73, 69, 69, 0.036), rgba(33, 31, 37, 0));
+            opacity: 0;
+            transition: opacity .35s ease;
+        }
+
+        .feature-card img{
+            transition: transform .6s cubic-bezier(.2, .9, .3, 1);
+            will-change: transform;
+        }
+
+        .feature-card .feature-actions{
+            transition: transform .35s ease opacity .35s ease;
+            transform: translateY(6px);
+        }
+
+        .feature-card:hover{
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 18px 40px black;
+            border-radius: 14px;
+        }
+
+        .feature-card:hover::before{
+      opacity: 1;
+    }
+
+    .feature-card:hover img{
+      transform: scale(1.10) translateY(-6px);
+    }
+
+    .feature-card:hover .feature-actions{
+      transform: translateY(0);
+    }
+    .feature-card img{ 
+      width:100%; 
+      height:180px; 
+      object-fit:cover; 
+      border-radius:10px;
+     }
+    
+    .feature-actions{ 
+      display:flex; 
+      gap:.5rem; 
+      justify-content:center; 
+      margin-top:10px; 
+    }
+    .small-btn{
+       padding:8px 12px; 
+       border-radius:10px;
+       border:none; 
+       font-weight:600; 
+    }
+    .small-btn.buy{ 
+      background: linear-gradient(90deg,var(--primary-color),var(--secondary-color)); 
+      color:white; 
+    }
+    .small-btn.details{
+       background:transparent;
+       border:1px solid #d9eae0; 
+       color:var(--text-dark); 
+    }
+
+    /* ABOUT */
+    .about-content{ 
+      padding:60px 2rem;
+       max-width:1200px; 
+       margin:0 auto; 
+       animation:fadeIn .5s
+     }
+    .about-grid{ 
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:2rem; 
+      align-items:center;
+      margin-bottom:2rem;
+      
+    }
+    .about-image img{
+       width:100%; 
+       border-radius:12px; 
+       box-shadow:var(--shadow);
+     }
+
+    /* TEAM */
+    .team{ 
+      padding:60px 2rem;
+       background:var(--bg);
+     }
+    .team-grid{
+       display:grid; 
+       grid-template-columns: 
+       repeat(auto-fit,minmax(220px,1fr)); 
+       gap:1.25rem; 
+     }
+    .team-member{
+      background:white;
+      padding:1.25rem;
+      border-radius:12px; 
+      box-shadow:var(--shadow);
+       text-align:center; 
+    }
+    .member-avatar{
+       width:96px;
+       height:96px;
+       border-radius:50%;
+       margin:0 auto 10px;
+       background:linear-gradient(135deg,var(--primary-color),var(--secondary-color)); 
+       display:flex;
+       align-items:center;
+       justify-content:center;
+       color:white;
+       font-size:2rem; 
+      }
+
+    /* CONTACT */
+    .contact-content{ 
+      padding:60px 2rem; 
+      max-width:1200px; 
+      margin:0 auto; 
+      animation:fadeIn .5s 
+    }
+    .contact-grid{ 
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+       gap:2rem; 
+    }
+    .contact-item{ 
+      display:flex; 
+      gap:1rem; 
+      align-items:center;
+      padding:1rem; background:#fff;
+      border-radius:12px;
+      box-shadow:var(--shadow);
+   }
+    .contact-icon{
+      font-size:1.4rem;
+      color:var(--primary-color);
+      width:46px; 
+      text-align:center;
+    }
+
+    .contact-form{ 
+      background:white;
+      padding:1.25rem;
+      border-radius:12px; 
+      box-shadow:var(--shadow); 
+    }
+    .form-group{
+       margin-bottom:1rem; 
+    }
+    label{ 
+      display:block; 
+      margin-bottom:.35rem;
+      font-weight:600; 
+      color:var(--text-dark); 
+      font-size:.95rem; 
+    }
+    input, textarea{ 
+      width:100%; 
+      padding:10px 12px;
+      border-radius:8px; 
+      border:1.5px solid #e6f3ea;  
+      font-size:1rem; 
+      transition:var(--transition); 
+    }
+    input:focus, textarea:focus{ 
+      outline:none; 
+      border-color:var(--primary-color); 
+      box-shadow:0 6px 18px rgba(67,206,162,0.08); 
+    }
+    .submit-btn{
+       width:100%; 
+       padding:12px; 
+       border-radius:10px; 
+       border:none; background: 
+       linear-gradient(90deg,var(--primary-color),var(--secondary-color));
+       color:white; 
+       font-weight:800; 
+     }
+
+    /* TOAST */
+    .toast{ 
+      position:fixed; 
+      bottom:-120px; 
+      left:50%; 
+      transform:translateX(-50%); 
+      background:white;
+      padding:12px 18px;
+      border-radius:999px; 
+      box-shadow:0 10px 30px rgba(0,0,0,0.18); 
+      display:flex; 
+      gap:10px; 
+      align-items:center; 
+      z-index:2000; 
+      transition: bottom .35s ease;
+    }
+    .toast.show{
+       bottom:30px;
+    }
+    .toast-icon{ 
+      font-size:1.3rem; 
+      color:#48bb78;
+   }
+
+    footer{ 
+      text-align:center; 
+      padding:2rem; 
+      color:white; background: 
+      linear-gradient(135deg, rgba(20, 47, 170, 0.6), rgba(63, 7, 119, 0.6));
+      margin-top:2rem; 
+    }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .about-grid, .contact-grid{ grid-template-columns: 1fr; }
+      .mobile-menu{ display:block; }
+      .nav-links{ display:none; position:absolute; left:0; top:100%; width:100%; background:white; flex-direction:column; padding:1rem; box-shadow:var(--shadow); }
+      .nav-links.active{ display:flex; }
+      .hero h1{ font-size:1.75rem; }
+    }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">Fine pet Shop</div>
+            <ul class="nav-Links" id="navLinks">
+                <li><a class="nav-link active" data-page="home">Home</a><li>
+                <li><a class="nav-link" data-page="about">About</a></li>
+                <li><a class="nav-link" data-page="pets">Pets</a></li>
+                <li><a class="nav-link" data-page="contact">Contact</a></li>
+            </ul>
+            <div class="mobile-menu" id="mobileMenu"><i class="fas fa-bars"></i></div>
+        </div>
+    </nav>
+
+    <!--HOME PAGE-->
+    <div class="page active" id="home">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Find Your Perfect Companion</h1>
+                <p>Healthy, friendly, and ready to join your family - adopt or buy from Fine Pet Shop.</p>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" onclick="navigateToPage('pets')">View Pets</button>
+                    <button class="btn btn-secondary" onclick="navigateToPage('contact')">Contact Us</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">Why Chose Fine pet Shop</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <img src="data:image/jpeg;base64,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" alt="Healthy Pets">
+                        <h3>Healthy Pets</h3>
+                        <p>All pets recieve veterinary checks, vaccinations, and love before they go home.</p>
+                    </div>
+                    <div class="features-card">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQv2Rt-QB7EFhFRjTsV_ARe820557uJLqCvGA&s" alt="Caring Staff">
+                        <h3>Experienced Staff</h3>
+                        <p>Our team offers care guidance and after-sales support for new pet parents.</p>
+                    </div>
+                     <div class="features-card">
+                        <img src="data:image/jpeg;base64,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" alt="Grooming and supplies">
+                        <h3>Grooming & Supplies</h3>
+                        <p>Full rannge of food, toys, and grooming services awailable in store.</p>
+                     </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="page" id="about">
+        <div class="about-content">
+            <div style="text-align: center; margin-bottom:1.5rem;">
+                <h1 style="font-size: 2rem; background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));
+                  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">About Fine Pet Shop</h1>
+                <p style="color: var(--muted);">One of Asia's trusted pet stores - happy pets, happy homes.</p>
+            </div>
+
+            <div class="about-grid">
+                <div>
+                    <h2>Our Story</h2>
+                    <p style="color: var(--muted); line-height:1.7;">
+                        Fine Pets Shop started with a passion for animals and a mission to match loving families with healthy companions.
+                        We care for each pet's physical and emotional needs and provide support to owners after adoption or purchase. 
+                    </p>
+                </div>
+                <div class="about-image">
+                    <img src="mkook" alt="About us image">
+                </div>
+            </div>
+
+            <div class="about-grid" style="margin-top: 1.5rem;">
+                <div class="about-image">
+                    <img src="nujui" alt="Mission">
+                </div>
+                <div>
+                    <h2>Our Mission</h2>
+                    <p style="color: var(--muted); line-height:1.7rem;">
+                        To  provide healthy, well-socialized pets and guidance so every new owner can confidently care for their companion.
+                    </p>
+                </div>
+            </div>
+
+            <section class="team">
+                <div class="container">
+                    <h2 class="section-title">Meet our team</h2>
+                    <div class="team-grid">
+                        <div class="team-member">
+                            <div class="member-avatar"><i class="fas fa-user"></i></div>
+                            <h3>Aparna Mohan</h3>
+                            <p style="color: var(--muted);">Founder & Head Caretaker</p>
+                        </div>
+                         <div class="team-member">
+                            <div class="member-avatar"><i class="fas fa-user"></i></div>
+                            <h3>Soniya Samuel</h3>
+                            <p style="color: var(--muted);">Veterinary Lead</p>
+                        </div>
+                         <div class="team-member">
+                            <div class="member-avatar"><i class="fas fa-user"></i></div>
+                            <h3>Arathy Philip</h3>
+                            <p style="color: var(--muted);">Grooming Specialist</p>
+                        </div>
+                         <div class="team-member">
+                            <div class="member-avatar"><i class="fas fa-user"></i></div>
+                            <h3>Arjun Thomas</h3>
+                            <p style="color: var(--muted);">Customer Care</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- PETS PAGE (services repurposed) -->
+    <div class="page" id="pets">
+        <section class="features">
+            <div class="container">
+                <h2 class="section-title">Available Pets</h2>
+                <div class="features-grid" id="petGrid">
+                    <!-- dog-->
+                     <div class="feature-card">
+                        <img src="bvoisei " alt="Dog">
+                        <h3>Dog</h3>
+                        <p>Friendly and playful dog perfect for families. Vaccinated and microchipped.</p>
+                        <div class="feature-actions">
+                            <button class="small-btn buy" onclick="buyPet('Dog')">Buy Now</button>
+                            <button class="small-btn details" onclick="showDetails('Dog', 'Friendly family dog, 1 year old, vaccinated.')">Details</button>
+                        </div>
+                     </div>
+
+                    <!--Cat-->
+                    <div class="feature-card">
+                        <img src="jkkbd" alt="Cat">
+                        <h3>Cat</h3>
+                        <p>Cute and cuddly cat that loves company. Litter-trained and affetionate.</p>
+                        <div class="feature-actions">
+                            <button class="small-btn buy" onclick="buyPet('Cat')">Buy Now</button>
+                            <button class="small-btn details" onclick="showDetails('Cat', 'Friendly family cat, 6 year old, vaccinated.')">Details</button>
+                        </div>
+                    </div>
+
+                    <!--Squirrel-->
+                    <div class="feature-card">
+                        <img src="jkkbd" alt="Squirrel">
+                        <h3>Squirrel</h3>
+                        <p>Adorable squirrel with lively energy. Requires attentive carte and habitat setup.</p>
+                        <div class="feature-actions">
+                            <button class="small-btn buy" onclick="buyPet('Squirrel')">Buy Now</button>
+                            <button class="small-btn details" onclick="showDetails('Squirrel', 'Young squirrel, tame and curious, habitat guidance provided.')">Details</button>
+                        </div>
+                    </div>
+
+                    <!--Rabbit-->
+                     <div class="feature-card">
+                        <img src="jkkbd" alt="Rabbit">
+                        <h3>Rabbit</h3>
+                        <p>Gentle domestic rabbit - great for small hones. Comes with diet plan and starter kit.</p>
+                        <div class="feature-actions">
+                            <button class="small-btn buy" onclick="buyPet('Rabbit')">Buy Now</button>
+                            <button class="small-btn details" onclick="showDetails('Rabbit', 'Calm Rabbit, vaccinated; starter kit included.')">Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!--CONTACT PAGE-->
+    <div class="page" id="contact">
+        <div class="contact-content">
+            <div style="text-align: center; margin-bottom:1rem;">
+                <h1 style="font-size: 2rem; background:linear-gradient(134deg,var(--primary-color),var(--seconjndary-color)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">Get in Touch</h1>
+                <p style="color: var(--muted);">Questions about a pet? Need care tips? Reach out - we reply quickly.</p>
+            </div>
+
+            <div class="contact-grid">
+                <div>
+                    <div class="contact-item">
+                        <div class="contact-icon"><i class="fas fa-map-maker-alt"></i></div>
+                        <div>
+                            <h3>Location</h3>
+                            <p style="color:var(--muted)">123Caiaertyh Street, Tvm Town</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item" style="margin-top: 1rem;">
+                        <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                        <div>
+                            <h3>Phone</h3>
+                            <p style="color: var(--muted);">0468 2357830</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item" style="margin-top: 1rem;">
+                        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <h3>Email</h3>
+                            <p style="color: var(--muted);">contact@finepetshop.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="contact-form" id="contacrtForm">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input id="name" name="name" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input id="email" name="email" type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input id="subject" name="subject" type="subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!--FOOTER-->
+    <footer>
+        <p>&copy; 2025 Fine pet Shop. All Rights Reserved. | Made with <i class="fas fa-heart" style="color: #e53e3e;"></i></p>
+    </footer>
+
+    <!--toast notification-->
+    <div class="toast" id="toast">
+        <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="toast-message" id="toastMessage">Operation successfull</div>
+    </div>
+
+    <!--Model like alert area for details(simple)-->
+    <div id="detailsModal" style="display: none; position:fixed; inset:0; background:rgba(0, 0, 0, 0.452); align-items:center; justify-content:center; z-index:3000;">
+        <div style="background:white; padding:18px; border-radius:12px; max-width:520px; width:90%; box-shadow:var(--shadow);">
+            <div style="display: flex; justify-content:space-between; align-items:center;">
+                <h3 id="detailsTitle" style="margin: 0;"></h3>
+                <button onclick="closeDetails()" style="background: transparent; border:none; font-size:1.1rem; cursor:pointer;"><i class="fas fa-times"></i></button>
+            </div>
+            <p id="detailsBody" style="color: var(--muted); margin-top:8px;"></p>
+            <div style="text-align: center; margin-top:12px;">
+                <button class="small-btn details" onclick="closeBuyFromDetails()">Close</button>
+                <button class="small-btn buy" onclick="confirmBuyFromDetails()">Buy</button>
+            </div>            
+        </div>
+    </div>
+
+    <script>
+        //NAV & PAGES
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const navLinksContainer =  document.getElementById('navLinks');
+
+        function navigateToPage(pageName){
+        pages.forEach(p => p.classList.remove('active'));
+        navLinks.forEach(link => link.classList.remove('active'));
+        const page = document.getElementById(pageName);
+        if(page) page.classList.add('active');
+        const navlink = document.querySelector(`[data-page="${pageName}"]`);
+        if(navlink) navlink.classList.add('active');
+        navLinksContainer.classList.remove('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const pageName = link.getAttribute('data-page');
+        navigateToPage(pageName);
+           });
+        });
+
+        mobileMenu.addEventListener('click', () => {
+        navLinksContainer.classList.toggle('active');
+        });
+
+        // TOAST
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        let toastTimer = null;
+        function showToast(message){
+        toastMessage.textContent = message;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(()=> toast.classList.remove('show'), 3000);
+        }
+
+        // BUY PET
+        let lastPetSelected = null;
+        function buyPet(petName){
+        lastPetSelected = petName;
+        // simulate purchase flow: show toast and log
+        console.log('Purchasing', petName);
+        showToast('Thank you! We received your interest in a ' + petName + '. We will contact you soon.');
+        // In real app: open checkout or contact form prefilled
+        }
+
+        // DETAILS modal
+        function showDetails(title, body){
+        document.getElementById('detailsTitle').textContent = title;
+        document.getElementById('detailsBody').textContent = body;
+        document.getElementById('detailsModal').style.display = 'flex';
+        lastPetSelected = title;
+        }
+
+        function closeDetails(){
+        document.getElementById('detailsModal').style.display = 'none';
+        }
+
+        function confirmBuyFromDetails(){
+        closeDetails();
+        if(lastPetSelected) buyPet(lastPetSelected);
+        }
+
+        // CONTACT FORM
+        const contactForm = document.getElementById('contactForm');
+        contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(contactForm);
+        const data = Object.fromEntries(fd.entries());
+        // Basic validation
+        if(!data.name || !data.email || !data.subject || !data.message){
+        showToast('Please fill all fields before sending.');
+        return;
+        }
+        console.log('Contact form submitted:', data);
+        showToast('Message sent successfully! We will reply to ' + data.email);
+        contactForm.reset();
+         });
+
+        // Small header effect on scroll
+        window.addEventListener('scroll', () => {
+        const nav = document.querySelector('nav');
+        const currentScroll = window.pageYOffset;
+        if (currentScroll > 100) {
+        nav.style.padding = '0.45rem 0';
+        nav.style.boxShadow = '0 2px 30px rgba(0,0,0,0.12)';
+        } else {
+        nav.style.padding = '';
+        nav.style.boxShadow = '0 2px 20px rgba(0,0,0,0.06)';
+        }
+        });
+
+        // Simple intersection observer for subtle animations
+        const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.style.opacity = 1;
+          entry.target.style.transform = 'translateY(0)';
+           }
+        });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.feature-card, .team-member').forEach(el => {
+        el.style.opacity = 0;
+        el.style.transform = 'translateY(18px)';
+        el.style.transition = 'opacity .6s ease, transform .6s ease';
+        observer.observe(el);
+       });
+
+       // Smooth anchor-like behavior if user clicks logo
+       document.querySelector('.logo').addEventListener('click', () => navigateToPage('home'));
+    </script>
+</body>
+</html>
